@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ od nuly</title>
+<style>
+:root{--bg:#f3f6f8;--fg:#17232f;--line:#c8d3dc;--acc:#1259a7;--on:#fff;--code:#14202c;--codefg:#e4edf5;--note:#fff3c4;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101820;--fg:#e2e9ef;--line:#2d3d4c;--acc:#7cbcff;--on:#08121c;--code:#070d13;--note:#2e2a14;color-scheme:dark}}
+body{margin:0 auto;max-width:46rem;padding:1.2rem;background:var(--bg);color:var(--fg);font:1.05rem/1.6 system-ui,sans-serif}
+h1{font:700 clamp(2.2rem,8vw,3.4rem)/1.1 ui-monospace,Consolas,monospace}
+button{font:inherit;padding:.5rem 1rem;margin:.3rem .4rem .3rem 0;border:2px solid var(--acc);border-radius:6px;background:none;color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:var(--on)}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:2px solid var(--line);padding:.6rem 0}
+textarea,pre{box-sizing:border-box;width:100%;background:var(--code);color:var(--codefg);border:0;border-radius:6px;padding:1rem;font:.9rem/1.5 ui-monospace,Consolas,monospace;overflow:auto;white-space:pre}
+textarea{min-height:18rem;tab-size:4}
+pre{white-space:pre-wrap}
+.note{background:var(--note);padding:.6rem 1rem;border-radius:6px;margin:.6rem 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const R = String.raw;
+const head = R`#include <iostream>
+`;
+const main = body => head + "\nint main() {\n" + body + "\n}\n";
+const L = [
+{t:"První program", task:"Vypiš na obrazovku přesně: Ahoj, svete!", start:main("    // sem napis svuj kod"), tests:[["","Ahoj, svete!"]],
+ hints:["Na obrazovku se vypisuje pomocí std::cout << \"nějaký text\";","Do main napiš řádek s cout, text dej do uvozovek a na konec středník."],
+ sol:main(R`    std::cout << "Ahoj, svete!";`),
+ why:"#include &lt;iostream&gt; přidá nástroje pro výpis. Program vždy začíná ve funkci main. std::cout &lt;&lt; posílá text na obrazovku a středník ukončuje příkaz."},
+{t:"Proměnné a počítání", task:"V proměnných a a b jsou strany obdélníku. Vypiš jeho obsah (jen číslo).", start:main("    int a = 6;\n    int b = 4;\n    // vypis obsah"), tests:[["","24"]],
+ hints:["Obsah je a krát b. Násobení se píše hvězdičkou.","Do cout můžeš dát rovnou výpočet: std::cout << a * b;"],
+ sol:main("    int a = 6;\n    int b = 4;\n    std::cout << a * b;"),
+ why:"Proměnná je pojmenované místo v paměti. Typ int znamená celé číslo, double desetinné, char znak a bool pravdu či nepravdu. Pozor: 7 / 2 je u celých čísel 3, protože zbytek se zahodí."},
+{t:"Vstup od uživatele", task:"Načti dvě celá čísla a vypiš jejich součet.", start:main("    int a, b;\n    // nacti a vypis soucet"), tests:[["3 4","7"],["10 -2","8"]],
+ hints:["Z klávesnice se čte pomocí std::cin >> promenna;","Obě čísla načteš najednou: std::cin >> a >> b;"],
+ sol:main("    int a, b;\n    std::cin >> a >> b;\n    std::cout << a + b;"),
+ why:"Šipky ukazují směr dat: u cin tečou do proměnné, u cout ven na obrazovku. Nic nevypisuj navíc, program na kontrolu porovnává přesný výstup."},
+{t:"Podmínky", task:"Načti číslo. Vypiš sude, nebo liche.", start:main("    int n;\n    std::cin >> n;\n    // rozhodni"), tests:[["8","sude"],["7","liche"],["0","sude"]],
+ hints:["Zbytek po dělení dvěma dá n % 2. U sudého čísla je 0.","Kostra: if (n % 2 == 0) { ... } else { ... }"],
+ sol:main(R`    int n;
+    std::cin >> n;
+    if (n % 2 == 0) std::cout << "sude";
+    else std::cout << "liche";`),
+ why:"if provede kód jen když podmínka platí, jinak přijde na řadu else. Jedno = hodnotu ukládá, dvě == porovnávají. Podmínky spojíš pomocí &amp;&amp; (a) a || (nebo)."},
+{t:"Cykly", task:"Načti číslo n a vypiš součet všech čísel od 1 do n.", start:main("    int n;\n    std::cin >> n;\n    int soucet = 0;\n    // cyklus"), tests:[["5","15"],["100","5050"]],
+ hints:["Použij for (int i = 1; i <= n; i++).","V cyklu přičítej: soucet += i; a až za cyklem soucet vypiš."],
+ sol:main("    int n;\n    std::cin >> n;\n    int soucet = 0;\n    for (int i = 1; i <= n; i++) soucet += i;\n    std::cout << soucet;"),
+ why:"Cyklus opakuje kód. Ve for je start, podmínka pro pokračování a krok. while se hodí, když předem nevíš počet opakování."},
+{t:"Funkce", task:"Doplň funkci vetsi tak, aby vrátila větší ze dvou čísel.", start:head+"\nint vetsi(int a, int b) {\n    // dopln\n    return 0;\n}\n\nint main() {\n    int x, y;\n    std::cin >> x >> y;\n    std::cout << vetsi(x, y);\n}\n", tests:[["2 9","9"],["5 1","5"],["-4 -7","-4"]],
+ hints:["Porovnej a > b a podle toho použij return.","if (a > b) return a; a pod tím return b;"],
+ sol:head+"\nint vetsi(int a, int b) {\n    if (a > b) return a;\n    return b;\n}\n\nint main() {\n    int x, y;\n    std::cin >> x >> y;\n    std::cout << vetsi(x, y);\n}\n",
+ why:"Funkce je pojmenovaný kus kódu, který napíšeš jednou a voláš opakovaně. Před názvem je typ výsledku, return výsledek vrátí a funkci ukončí."},
+{t:"Vector", task:"Vypiš součet všech čísel ve vektoru v.", start:"#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 9, 2};\n    // secti a vypis\n}\n", tests:[["","23"]],
+ hints:["Všechny prvky projdeš takto: for (int x : v)","Před cyklem vytvoř int soucet = 0; a uvnitř dělej soucet += x;"],
+ sol:"#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 9, 2};\n    int soucet = 0;\n    for (int x : v) soucet += x;\n    std::cout << soucet;\n}\n",
+ why:"std::vector drží více hodnot stejného typu a umí se zvětšovat (push_back). Indexy začínají od nuly: první prvek je v[0]."},
+{t:"Reference", task:"Oprav funkci prohod, aby opravdu prohodila čísla v main.", start:head+"\nvoid prohod(int a, int b) {\n    int pomocna = a;\n    a = b;\n    b = pomocna;\n}\n\nint main() {\n    int x, y;\n    std::cin >> x >> y;\n    prohod(x, y);\n    std::cout << x << \" \" << y;\n}\n", tests:[["1 2","2 1"],["7 3","3 7"]],
+ hints:["Funkce teď dostává jen kopie čísel.","Přidej & za typ parametru: int& a, int& b"],
+ sol:head+"\nvoid prohod(int& a, int& b) {\n    int pomocna = a;\n    a = b;\n    b = pomocna;\n}\n\nint main() {\n    int x, y;\n    std::cin >> x >> y;\n    prohod(x, y);\n    std::cout << x << \" \" << y;\n}\n",
+ why:"Běžný parametr je kopie, takže změny se ztratí. Reference (&amp;) je druhé jméno pro původní proměnnou. Příbuzný ukazatel (int*) ukládá adresu proměnné."}
+];
+let done = [], codes = {};
+try { const s = JSON.parse(localStorage.getItem("cpp") || "{}"); done = s.done || []; codes = s.codes || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem("cpp", JSON.stringify({done, codes})); } catch (e) {} };
+const app = document.getElementById("app");
+function el(tag, text, parent = app, cls) {
+  const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; parent.append(e); return e;
+}
+function button(text, fn, parent, cls) { const b = el("button", text, parent, cls); b.onclick = fn; return b; }
+
+function home() {
+  app.textContent = "";
+  el("h1", "C++ od nuly");
+  el("p", "Nejdřív to zkus, potom se dozvíš proč. Splněné cvičení odemkne vysvětlení a další lekci. Hotovo: " + done.length + " z " + L.length + ".");
+  L.forEach((l, i) => {
+    const row = el("div", "", app, "row");
+    el("span", (i + 1) + ". " + l.t + (done.includes(i) ? " ✔" : ""), row);
+    const b = button(done.includes(i) ? "Otevřít" : "Start cvičení", () => lesson(i), row, "main");
+    b.disabled = i > 0 && !done.includes(i - 1);
+  });
+}
+const norm = s => (s || "").trim().split("\n").map(x => x.trim()).join("\n");
+async function run(code, stdin) {
+  const r = await fetch("https://wandbox.org/api/compile.json", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({compiler:"gcc-head", code, stdin})});
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+function lesson(i) {
+  const l = L[i];
+  app.textContent = ""; scrollTo(0, 0);
+  button("Zpět na přehled", home);
+  el("h2", (i + 1) + ". " + l.t);
+  el("p", l.task);
+  const ed = el("textarea", ""); ed.value = codes[i] || l.start; ed.spellcheck = false; ed.setAttribute("aria-label", "Tvůj kód");
+  ed.oninput = () => { codes[i] = ed.value; save(); };
+  ed.onkeydown = e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); ed.setRangeText("    ", ed.selectionStart, ed.selectionEnd, "end"); ed.oninput(); } };
+  const bar = el("div", "");
+  const check = button("Spustit a zkontrolovat", async () => {
+    check.disabled = true; out.textContent = "Překládám…";
+    try {
+      for (const [input, want] of l.tests) {
+        const r = await run(ed.value, input);
+        if (r.status !== "0") { out.textContent = "Program neprošel. Zkontroluj středníky a závorky.\n\n" + (r.compiler_error || r.program_error || r.signal || ""); return; }
+        if (norm(r.program_output) !== want) { out.textContent = "Ještě to není ono.\nVstup: " + (input || "(žádný)") + "\nČekám: " + want + "\nTvůj výstup: " + r.program_output; return; }
+      }
+      out.textContent = "Správně! Vysvětlení je odemčené.";
+      if (!done.includes(i)) done.push(i);
+      save(); explain();
+    } catch (e) { out.textContent = "Nepodařilo se spojit s překladačem. Zkus to za chvíli znovu. (" + e.message + ")"; }
+    finally { check.disabled = false; }
+  }, bar, "main");
+  let n = 0;
+  const hint = button("Chci radu", () => {
+    if (n < l.hints.length) el("div", l.hints[n], help, "note");
+    else { el("p", "Řešení. Projdi si ho a napiš ho sám:", help); el("pre", l.sol, help); el("div", "", help, "note").innerHTML = l.why; hint.disabled = true; }
+    if (++n === l.hints.length) hint.textContent = "Ukázat řešení a vysvětlit";
+  }, bar);
+  const help = el("div", "");
+  const out = el("pre", "Tady uvidíš výsledek."); out.setAttribute("aria-live", "polite");
+  const after = el("div", "");
+  function explain() {
+    after.textContent = "";
+    el("h3", "Jak to funguje a proč", after);
+    el("p", "", after).innerHTML = l.why;
+    el("pre", l.sol, after);
+    if (i + 1 < L.length) button("Další lekce", () => lesson(i + 1), after, "main");
+    else el("p", "Máš hotovo všechno. Zkus si naprogramovat hru na hádání čísla.", after);
+  }
+  if (done.includes(i)) explain();
+}
+home();
+</script>
+</body>
+</html>
