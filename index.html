@@ -82,17 +82,58 @@ function home() {
     button(done.includes(i) ? "Otevřít" : "Start cvičení", () => lesson(i), row, "main").disabled = i > 0 && !done.includes(i - 1);
   });
 }
-async function run(code, stdin) {
-  let last;
-  for (const compiler of ["gcc-head", "gcc-13.2.0", "gcc-head"]) {
-    try {
-      const r = await fetch("https://wandbox.org/api/compile.json", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({compiler, code, stdin})});
-      if (r.ok) return await r.json();
-      last = new Error("HTTP " + r.status);
-    } catch (e) { last = e; }
-    await new Promise(done => setTimeout(done, 1500));
+function toJs(src) {
+  const strings = [];
+  let c = src.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])'/g, m => "§" + (strings.push(m) - 1) + "§").replace(/\/\/.*|\/\*[\s\S]*?\*\//g, "");
+  c.split("\n").forEach((line, k) => {
+    const t = line.trim();
+    if (t && !/[;{}]$/.test(t) && !/^(if|for|while|else if)\s*\(.*\)$|^else$/.test(t)) throw new Error("Na " + (k + 1) + ". řádku tvého kódu chybí středník nebo závorka.");
+  });
+  if (/(^|[^:\w])(cout|cin|endl)\b/.test(c)) throw new Error("Před cout, cin a endl patří std::");
+  if (/\b(let|var|const|console|function)\b|===/.test(c)) throw new Error("Tohle není zápis v C++.");
+  c = c.replace(/std::endl/g, '"\\n"')
+    .replace(/std::cout\s*<<([^;]*);/g, (m, x) => "out(" + x.split("<<").join(",") + ");")
+    .replace(/std::cin\s*>>([^;]*);/g, (m, x) => "{" + x.split(">>").map(v => v.trim() + " = read();").join("") + "}")
+    .replace(/\(\s*(?:int|auto)\s*&?\s*(\w+)\s*:/g, "(let $1 of ")
+    .replace(/\b(int|double|bool|char|auto|std::string)\s+(?=\w)/g, "let ");
+  return c.replace(/§(\d+)§/g, (m, k) => strings[k]);
+}
+const wrap = [
+  c => c,
+  c => "let a = 6, b = 4;\n" + c,
+  c => "let a, b;\n" + c,
+  c => "let n = read();\n" + c,
+  c => "let n = read(), soucet = 0;\n" + c + "\nout(soucet);",
+  c => "function vetsi(a, b) {\n" + c + "\n}\nlet x = read(), y = read(); out(vetsi(x, y));",
+  c => "const v = [4, 8, 9, 2]; let soucet = 0;\n" + c + "\nout(soucet);"
+];
+function program(mine, i) {
+  if (i === 7) {
+    const m = mine.trim().match(/^void\s+prohod\s*\(\s*int\s*(&?)\s*a\s*,\s*int\s*(&?)\s*b\s*\)\s*\{$/);
+    if (!m) throw new Error("Řádek má mít tvar: void prohod(... a, ... b) {");
+    return "let x = read(), y = read();\n" + (m[1] && m[2] ? "[x, y] = [y, x];\n" : m[1] ? "x = y;\n" : m[2] ? "y = x;\n" : "") + 'out(x, " ", y);';
   }
-  throw last;
+  return wrap[i](toJs(mine));
+}
+function execute(js, stdin) {
+  const input = stdin.split(/\s+/).filter(Boolean).map(Number);
+  let text = "";
+  const read = () => input.shift();
+  const out = (...p) => { text += p.join(""); if (text.length > 10000) throw new Error("Program vypisuje donekonečna."); };
+  new Function("read", "out", '"use strict";\n' + js)(read, out);
+  return text;
+}
+function run(mine, stdin, i) {
+  return new Promise(resolve => {
+    let js;
+    try { js = program(mine, i); } catch (e) { return resolve({error: e.message}); }
+    const source = "onmessage = e => { try { postMessage({output: (" + execute + ")(e.data.js, e.data.stdin)}); } catch (x) { postMessage({error: x.message}); } };";
+    const w = new Worker(URL.createObjectURL(new Blob([source], {type: "text/javascript"})));
+    const finish = result => { clearTimeout(timer); w.terminate(); resolve(result); };
+    const timer = setTimeout(() => finish({error: "Program neskončil. Zkontroluj podmínku cyklu."}), 2000);
+    w.onmessage = e => finish(e.data);
+    w.postMessage({js, stdin});
+  });
 }
 function part(parent, text, from, cls = "") {
   const d = el("div", "", parent, "part " + cls);
@@ -131,20 +172,19 @@ function lesson(i) {
   const help = el("div", "");
   const out = el("pre", "Tady uvidíš výsledek."); out.setAttribute("aria-live", "polite");
   const win = el("div", "");
-  const full = mine => lines(l.a).join("\n") + "\n" + mine + "\n" + tail;
   const check = button("Spustit a zkontrolovat", async () => {
-    check.disabled = true; out.textContent = "Překládám…";
+    check.disabled = true; out.textContent = "Kontroluju…";
     try {
       for (const [input, want] of l.tests) {
-        const r = await run(full(ta.value), input);
-        if (r.status !== "0") { out.textContent = "Program má chybu. Zkontroluj středníky a závorky ve žlutém poli. Číslo řádku najdeš v hlášce za prog.cc:\n\n" + (r.compiler_error || r.program_error || r.signal || ""); return; }
-        const got = (r.program_output || "").trim();
+        const r = await run(ta.value, input, i);
+        if (r.error) { out.textContent = "V kódu je chyba. Zkontroluj středníky, závorky a názvy.\n" + r.error; return; }
+        const got = r.output.trim();
         if (got !== want) { out.textContent = "Ještě to není ono.\nVstup: " + (input || "(žádný)") + "\nMá vypsat: " + want + "\nTvůj program vypsal: " + (got || "(nic)"); return; }
       }
       out.textContent = "Správně! 🎉";
       if (!done.includes(i)) done.push(i);
       save(); explain();
-    } catch (e) { out.textContent = "Nepodařilo se spojit s překladačem. Chyba není ve tvém kódu. Zkus to za chvíli znovu. (" + e.message + ")"; }
+    } catch (e) { out.textContent = "Kontrolu se nepodařilo spustit: " + e.message; }
     finally { check.disabled = false; }
   }, bar, "main");
   button("Chci radu", () => {
