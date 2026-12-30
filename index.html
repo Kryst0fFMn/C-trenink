@@ -83,9 +83,16 @@ function home() {
   });
 }
 async function run(code, stdin) {
-  const r = await fetch("https://wandbox.org/api/compile.json", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({compiler:"gcc-head", code, stdin})});
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+  let last;
+  for (const compiler of ["gcc-head", "gcc-13.2.0", "gcc-head"]) {
+    try {
+      const r = await fetch("https://wandbox.org/api/compile.json", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({compiler, code, stdin})});
+      if (r.ok) return await r.json();
+      last = new Error("HTTP " + r.status);
+    } catch (e) { last = e; }
+    await new Promise(done => setTimeout(done, 1500));
+  }
+  throw last;
 }
 function part(parent, text, from, cls = "") {
   const d = el("div", "", parent, "part " + cls);
@@ -137,7 +144,7 @@ function lesson(i) {
       out.textContent = "Správně! 🎉";
       if (!done.includes(i)) done.push(i);
       save(); explain();
-    } catch (e) { out.textContent = "Nepodařilo se spojit s překladačem. Zkus to za chvíli znovu. (" + e.message + ")"; }
+    } catch (e) { out.textContent = "Nepodařilo se spojit s překladačem. Chyba není ve tvém kódu. Zkus to za chvíli znovu. (" + e.message + ")"; }
     finally { check.disabled = false; }
   }, bar, "main");
   button("Chci radu", () => {
