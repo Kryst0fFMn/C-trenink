@@ -59,6 +59,29 @@ const L = [
 {t:"Reference", need:"Chybí tu znak &.", task:"Uprav žlutý řádek tak, aby funkce opravdu prohodila čísla.", a:io, b:"    int pomocna = a;\n    a = b;\n    b = pomocna;\n}\n\nint main() {\n    int x, y;\n"+ask2+"\n    prohod(x, y);\n    std::cout << x << \" \" << y;\n}", init:"void prohod(int a, int b) {", tests:[["1 2","2 1"],["7 3","3 7"]],
  sol:"void prohod(int& a, int& b) {", why:"Se znakem & funkce pracuje přímo s proměnnými z main. Bez něj by prohodila jen kopie, které po skončení zmizí."}
 ];
+// [otázka, správný řádek, špatný, špatný, proč]
+const Q = [
+[["Jak vypíšeš text?",'    std::cout << "Ahoj, svete!";','    std::cin >> "Ahoj, svete!";','    std::cout >> Ahoj, svete!;',"cout vypisuje, šipky míří k němu, text je v uvozovkách."]],
+[["Jak vypíšeš obsah obdélníku?","    std::cout << a * b;","    std::cout << a + b;",'    std::cout << "a * b";',"Bez uvozovek se výraz spočítá. V uvozovkách by se vypsal jako text."]],
+[["Nejdřív načti obě čísla.","    std::cin >> a >> b;","    std::cout << a >> b;","    std::cin << a << b;","U cin míří šipky do proměnných."],
+ ["Teď vypiš součet.","    std::cout << a + b;",'    std::cout << "a + b";',"    std::cin >> a + b;","Výraz a + b se nejdřív spočítá a pak vypíše."]],
+[["Jak začne podmínka pro sudé číslo?","    if (n % 2 == 0) {","    if (n % 2 = 0) {","    if (n / 2 == 0) {","% je zbytek po dělení, == porovnává."],
+ ["Co se stane, když je číslo sudé?",'        std::cout << "sude";','        std::cout << "liche";',"        std::cout << sude;","Text patří do uvozovek."],
+ ["Jak začne větev pro ostatní čísla?","    } else {","    } if {","    else (n) {","} zavře první blok, else zachytí všechno ostatní."],
+ ["Co se vypíše pro liché číslo?",'        std::cout << "liche";','        std::cin >> "liche";','        std::cout << "sude";',"Sem se program dostane, jen když číslo není sudé."],
+ ["Jak blok ukončíš?","    }","    )","    ;","Každá { potřebuje svou }."]],
+[["Jak napíšeš cyklus od 1 do n?","    for (int i = 1; i <= n; i++) {","    for (int i = 1; i < n; i++) {","    for (int i = 1, i <= n, i++) {","<= zahrne i číslo n, části se oddělují středníkem."],
+ ["Co se má dít v každém kole?","        soucet += i;","        soucet = i;","        i += soucet;","+= přičte i k dosavadnímu součtu."],
+ ["Jak cyklus ukončíš?","    }","    )","    ];","Složená závorka zavírá tělo cyklu."]],
+[["Jakou otázku položíš?","    if (a > b) {","    if (a < b) {","    for (a > b) {","Zjišťujeme, jestli je a větší."],
+ ["Co vrátíš, když platí?","        return a;","        return b;","        std::cout << a;","return vrátí výsledek a funkci ukončí."],
+ ["Zavři blok.","    }","    )",");","Konec bloku if."],
+ ["Co vrátíš jinak?","    return b;","    return a;","    else b;","Sem se dojde, jen když a není větší."]],
+[["Jak projdeš všechna čísla ve v?","    for (int x : v) {","    for (int x = v) {","    if (int x : v) {","x bude postupně každý prvek."],
+ ["Jak přičteš číslo?","        soucet += x;","        soucet += v;","        x += soucet;","Přičítáme jeden prvek x, ne celý vektor."],
+ ["Jak cyklus ukončíš?","    }","    )","    ];","Složená závorka zavírá tělo cyklu."]],
+[["Jak předáš původní proměnné, ne kopie?","void prohod(int& a, int& b) {","void prohod(int a, int b) {","void prohod(int &&a, int b) {","& za typem znamená referenci."]]
+];
 let done = [], codes = {};
 try { const s = JSON.parse(localStorage.getItem("cpp2") || "{}"); done = s.done || []; codes = s.codes || {}; } catch (e) {}
 const save = () => { try { localStorage.setItem("cpp2", JSON.stringify({done, codes})); } catch (e) {} };
@@ -190,10 +213,31 @@ function lesson(i) {
   button("Chci radu", () => {
     help.textContent = "";
     const c = el("div", "", help, "card");
-    el("h3", "Takhle vypadá řešení. Žlutě jsou řádky, které patří do tvého pole", c);
-    html(c, "<pre>" + esc(lines(l.a).join("\n")) + "<mark>" + esc(l.sol) + "</mark>" + esc(tail) + "</pre>");
-    el("p", l.why, c);
-    el("p", "Zkus je teď napsat do pole sám a spustit.", c);
+    el("h3", "Poskládáme to spolu, řádek po řádku", c);
+    const built = el("pre", "", c), box = el("div", "", c), picked = [];
+    built.hidden = true;
+    (function ask() {
+      box.textContent = "";
+      const q = Q[i][picked.length];
+      if (!q) {
+        el("p", "Hotovo, celou část máš poskládanou.", box);
+        button("Vložit do žlutého řádku", () => { ta.value = picked.join("\n"); ta.oninput(); ta.focus(); }, box, "main");
+        return;
+      }
+      el("p", (picked.length + 1) + " / " + Q[i].length + ": " + q[0], box);
+      const note = el("p", "", box);
+      q.slice(1, 4).map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).forEach(([, v]) => {
+        const o = button(v.trim(), () => {
+          if (v !== q[1]) { o.disabled = true; note.textContent = "Tohle ne, zkus jinou možnost."; return; }
+          picked.push(v); built.hidden = false; built.textContent = picked.join("\n");
+          box.textContent = "";
+          el("p", "Správně. " + q[4], box);
+          button("Pokračovat", ask, box, "main");
+        }, box);
+        o.style.cssText = "display:block;width:100%;text-align:left;font-family:ui-monospace,Consolas,monospace";
+      });
+      box.append(note);
+    })();
   }, bar);
   button("Začít znovu", () => { ta.value = l.init; ta.oninput(); }, bar);
   function explain() {
