@@ -23,9 +23,8 @@ pre{background:var(--code);color:var(--codefg);padding:.8rem;border-radius:8px;o
 .part pre{background:none;border-radius:0;padding:0;white-space:pre;color:inherit}
 .part .num{width:2.6rem;flex:none;text-align:right;padding-right:.7rem}
 .part .src{flex:1;min-width:0;overflow-x:auto}
-.edit{background:var(--markbg);border-block:2px solid var(--mark);color:var(--mark)}
-textarea{flex:1;min-width:0;background:none;color:#fff;border:0;padding:0;resize:none;white-space:pre;overflow-x:auto}
-.label{background:var(--mark);color:#201b00;font-weight:700;padding:.2rem .8rem}
+.edit{background:var(--mark);color:#201b00}
+textarea{flex:1;min-width:0;background:none;color:#201b00;caret-color:#201b00;border:0;padding:0;resize:none;white-space:pre;overflow-x:auto}
 mark{display:block;background:var(--mark);color:#201b00}
 code{font-family:ui-monospace,Consolas,monospace;font-weight:700}
 </style>
@@ -39,25 +38,25 @@ const main = io + "int main() {\n";
 const end = "\n    return 0;\n}";
 const ask2 = R`    std::cin >> x >> y;`;
 const L = [
-{t:"První program", need:"Text vypíšeš příkazem <code>std::cout << \"Ahoj\";</code> Text patří do uvozovek a na konci je středník.", task:"Vypiš přesně: Ahoj, svete!", a:main, b:end, init:"    ", tests:[["","Ahoj, svete!"]],
+{t:"První program", need:"Zkus std::cout a uvozovky.", task:"Vypiš přesně: Ahoj, svete!", a:main, b:end, init:"    ", tests:[["","Ahoj, svete!"]],
  sol:'    std::cout << "Ahoj, svete!";', why:"#include <iostream> přidá nástroje pro výpis. int main() je místo, kde program začíná. std::cout posílá text na obrazovku. return 0 říká, že vše dopadlo dobře."},
-{t:"Proměnné a počítání", need:"Proměnné <code>a</code> a <code>b</code> už existují. Násobí se hvězdičkou a výsledek jde vypsat rovnou: <code>std::cout << 2 * 5;</code>", task:"Vypiš obsah obdélníku se stranami a a b (jen číslo).", a:main+"    int a = 6;\n    int b = 4;\n", b:end, init:"    ", tests:[["","24"]],
+{t:"Proměnné a počítání", need:"Násobí se hvězdičkou *.", task:"Vypiš obsah obdélníku se stranami a a b (jen číslo).", a:main+"    int a = 6;\n    int b = 4;\n", b:end, init:"    ", tests:[["","24"]],
  sol:"    std::cout << a * b;", why:"Proměnná je pojmenované místo v paměti. int je celé číslo, double desetinné, char znak, bool pravda nebo nepravda."},
-{t:"Vstup od uživatele", need:"Z klávesnice čteš příkazem <code>std::cin >> a;</code> Šipky ukazují, že data tečou do proměnné.", task:"Načti dvě čísla do a a b a vypiš jejich součet.", a:main+"    int a, b;\n", b:end, init:"    ", tests:[["3 4","7"],["10 -2","8"]],
+{t:"Vstup od uživatele", need:"Čte se přes std::cin.", task:"Načti dvě čísla do a a b a vypiš jejich součet.", a:main+"    int a, b;\n", b:end, init:"    ", tests:[["3 4","7"],["10 -2","8"]],
  sol:"    std::cin >> a >> b;\n    std::cout << a + b;", why:"cin čte vstup, cout vypisuje. Příkazy běží shora dolů, proto musíš čísla nejdřív načíst a až potom sčítat."},
-{t:"Podmínky", need:"Podmínka vypadá takto:<br><code>if (x > 5) { ... } else { ... }</code><br><code>n % 2</code> je zbytek po dělení dvěma. Porovnává se dvěma rovnítky <code>==</code>.", task:"Vypiš sude, nebo liche podle čísla n.", a:main+"    int n;\n    std::cin >> n;\n", b:end, init:"    ", tests:[["8","sude"],["7","liche"],["0","sude"]],
+{t:"Podmínky", need:"Pomůže if, else a zbytek po dělení %.", task:"Vypiš sude, nebo liche podle čísla n.", a:main+"    int n;\n    std::cin >> n;\n", b:end, init:"    ", tests:[["8","sude"],["7","liche"],["0","sude"]],
  sol:R`    if (n % 2 == 0) {
         std::cout << "sude";
     } else {
         std::cout << "liche";
     }`, why:"Blok za if se provede, jen když podmínka platí, jinak se provede blok za else. Jedno = ukládá, dvě == porovnávají."},
-{t:"Cykly", need:"Cyklus <code>for (int i = 1; i <= 3; i++) { ... }</code> proběhne pro i = 1, 2, 3. K proměnné přičteš pomocí <code>soucet += i;</code>", task:"Sečti čísla od 1 do n a výsledek ulož do soucet.", a:main+"    int n;\n    std::cin >> n;\n    int soucet = 0;\n", b:"\n    std::cout << soucet;"+end, init:"    ", tests:[["5","15"],["100","5050"]],
+{t:"Cykly", need:"Zkus cyklus for.", task:"Sečti čísla od 1 do n a výsledek ulož do soucet.", a:main+"    int n;\n    std::cin >> n;\n    int soucet = 0;\n", b:"\n    std::cout << soucet;"+end, init:"    ", tests:[["5","15"],["100","5050"]],
  sol:"    for (int i = 1; i <= n; i++) {\n        soucet += i;\n    }", why:"Ve for je začátek, podmínka pro pokračování a krok. i++ zvětší i o jedna."},
-{t:"Funkce", need:"Funkce vrací výsledek slovem <code>return</code>, například <code>return a;</code> Použij <code>if</code>.", task:"Funkce vetsi má vrátit větší z čísel a a b.", a:io+"int vetsi(int a, int b) {\n", b:"\n}\n\nint main() {\n    int x, y;\n"+ask2+"\n    std::cout << vetsi(x, y);\n}", init:"    ", tests:[["2 9","9"],["5 1","5"],["-4 -7","-4"]],
+{t:"Funkce", need:"Porovnej čísla a použij return.", task:"Funkce vetsi má vrátit větší z čísel a a b.", a:io+"int vetsi(int a, int b) {\n", b:"\n}\n\nint main() {\n    int x, y;\n"+ask2+"\n    std::cout << vetsi(x, y);\n}", init:"    ", tests:[["2 9","9"],["5 1","5"],["-4 -7","-4"]],
  sol:"    if (a > b) {\n        return a;\n    }\n    return b;", why:"Funkci napíšeš jednou a voláš ji opakovaně. return výsledek vrátí a funkci hned ukončí."},
-{t:"Vector", need:"Všechny prvky projdeš cyklem <code>for (int x : v) { ... }</code> Proměnná x je postupně každé číslo.", task:"Ulož do soucet součet všech čísel ve vektoru v.", a:"#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 9, 2};\n    int soucet = 0;\n", b:"\n    std::cout << soucet;"+end, init:"    ", tests:[["","23"]],
+{t:"Vector", need:"Projdi vektor cyklem for.", task:"Ulož do soucet součet všech čísel ve vektoru v.", a:"#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 9, 2};\n    int soucet = 0;\n", b:"\n    std::cout << soucet;"+end, init:"    ", tests:[["","23"]],
  sol:"    for (int x : v) {\n        soucet += x;\n    }", why:"vector drží více hodnot stejného typu a umí se zvětšovat. První prvek má index 0, tedy v[0]."},
-{t:"Reference", need:"Parametr <code>int a</code> je jen kopie. Zápis <code>int& a</code> znamená původní proměnnou.", task:"Uprav žlutý řádek tak, aby funkce opravdu prohodila čísla.", a:io, b:"    int pomocna = a;\n    a = b;\n    b = pomocna;\n}\n\nint main() {\n    int x, y;\n"+ask2+"\n    prohod(x, y);\n    std::cout << x << \" \" << y;\n}", init:"void prohod(int a, int b) {", tests:[["1 2","2 1"],["7 3","3 7"]],
+{t:"Reference", need:"Chybí tu znak &.", task:"Uprav žlutý řádek tak, aby funkce opravdu prohodila čísla.", a:io, b:"    int pomocna = a;\n    a = b;\n    b = pomocna;\n}\n\nint main() {\n    int x, y;\n"+ask2+"\n    prohod(x, y);\n    std::cout << x << \" \" << y;\n}", init:"void prohod(int a, int b) {", tests:[["1 2","2 1"],["7 3","3 7"]],
  sol:"void prohod(int& a, int& b) {", why:"Se znakem & funkce pracuje přímo s proměnnými z main. Bez něj by prohodila jen kopie, které po skončení zmizí."}
 ];
 let done = [], codes = {};
@@ -100,13 +99,11 @@ function lesson(i) {
   el("h2", (i + 1) + ". " + l.t);
   const info = el("div", "", app, "card");
   el("h3", "Tvůj úkol", info); el("p", l.task, info);
-  el("h3", "Co budeš potřebovat", info); html(info, l.need.replace(/<< /g, "&lt;&lt; "));
-  el("p", "Piš jen do žlutě označeného místa. Ostatní kód je hotový. Pak klikni na „Spustit a zkontrolovat“.", info);
+  el("small", "Nápověda: " + l.need, info);
 
   const ed = el("div", "", app, "editor");
   const first = lines(l.a).length;
   el("pre", l.a.replace(/\n$/, ""), part(ed, l.a, 1).d, "src");
-  el("div", i === 7 ? "👇 TENTO řádek uprav" : "👇 SEM piš svůj kód", ed, "label");
   const mid = part(ed, l.init, first + 1, "edit");
   const ta = el("textarea", "", mid.d); ta.spellcheck = false; ta.setAttribute("aria-label", "Sem piš svůj kód");
   ta.value = codes[i] ?? l.init;
@@ -115,7 +112,7 @@ function lesson(i) {
   el("pre", tail, after.d, "src");
   function renumber() {
     const n = ta.value.split("\n").length;
-    ta.rows = n + 1;
+    ta.rows = n;
     mid.num.textContent = Array.from({length:n}, (_, k) => first + 1 + k).join("\n");
     after.num.textContent = lines(tail).map((_, k) => first + n + 1 + k).join("\n");
   }
