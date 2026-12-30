@@ -4,29 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>C++ od nuly</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=VT323&display=swap">
 <style>
-:root{--bg:#eef2fb;--card:#fff;--fg:#182142;--line:#d3daee;--acc:#3d4ed8;--on:#fff;--code:#171d36;--codefg:#e6e9fa;--dim:#8d96bd;--mark:#ffd84d;--markbg:#3b3620;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1122;--card:#161c33;--fg:#e6e9fa;--line:#2b3457;--acc:#98a5ff;--on:#0d1122;--code:#080b17;color-scheme:dark}}
-body{margin:0 auto;max-width:48rem;padding:1.2rem;background:var(--bg);color:var(--fg);font:1.05rem/1.6 system-ui,sans-serif}
-h1{font:800 clamp(2.4rem,9vw,3.8rem)/1.1 ui-monospace,Consolas,monospace;margin:1rem 0}
-h3{margin:0 0 .4rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:.8rem 0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-progress{width:100%;accent-color:var(--acc)}
-button{font:inherit;padding:.55rem 1.1rem;margin:.3rem .4rem .3rem 0;border:2px solid var(--acc);border-radius:8px;background:none;color:var(--acc);cursor:pointer}
-button.main{background:var(--acc);color:var(--on)}
-button:disabled{opacity:.4;cursor:default}
-pre,textarea{font:14px/22px ui-monospace,Consolas,monospace;margin:0;tab-size:4}
-pre{background:var(--code);color:var(--codefg);padding:.8rem;border-radius:8px;overflow-x:auto;white-space:pre-wrap}
-.editor{background:var(--code);color:var(--dim);border-radius:12px;padding:.6rem 0}
+:root{color-scheme:dark;--blue:#0a14a0;--win:#c6c9d1;--ink:#0b0b16;--yel:#ffe45c;--cyan:#6ff3f0;--grn:#19b36b}
+body{margin:0 auto;max-width:50rem;padding:1.2rem;background:var(--blue) radial-gradient(#2a36c4 1px,transparent 1px) 0 0/6px 6px;color:#fff;font:1rem/1.6 "IBM Plex Mono",Consolas,monospace}
+h1{font:400 clamp(3.6rem,15vw,6.5rem)/1 VT323,monospace;color:var(--yel);text-shadow:6px 6px 0 #000;margin:1rem 0}
+h2,h3{font-family:VT323,monospace;font-weight:400;margin:.2rem 0 .5rem;font-size:1.7rem;line-height:1.2}
+h2{font-size:2.6rem;color:var(--yel)}
+.card{background:var(--win);color:var(--ink);border:4px double var(--ink);box-shadow:8px 8px 0 #000a;padding:1rem 1.2rem;margin:1.2rem 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem 1rem}
+button{font:600 .95rem "IBM Plex Mono",monospace;padding:.6rem 1rem;margin:.3rem .6rem .5rem 0;background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 #000;cursor:pointer}
+button.main{background:var(--grn)}
+button:hover:enabled{background:var(--yel)}
+button:active:enabled{transform:translate(4px,4px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+button.opt{display:block;width:100%;text-align:left;white-space:pre-wrap}
+progress{width:100%;height:1.2rem;accent-color:var(--yel)}
+pre,textarea{font:14px/22px "IBM Plex Mono",Consolas,monospace;margin:0;tab-size:4}
+pre{background:#050a55;color:var(--cyan);padding:.8rem;overflow-x:auto;white-space:pre-wrap;border:2px solid var(--ink)}
+.editor{background:#050a55;color:#c9d0ff;border:4px double var(--cyan);box-shadow:8px 8px 0 #000a;padding:.6rem 0;margin-bottom:1rem}
 .part{display:flex}
-.part pre{background:none;border-radius:0;padding:0;white-space:pre;color:inherit}
+.part pre{background:none;border:0;padding:0;white-space:pre;color:inherit}
 .part .num{width:2.6rem;flex:none;text-align:right;padding-right:.7rem}
 .part .src{flex:1;min-width:0;overflow-x:auto}
-.edit{background:var(--mark);color:#201b00}
-textarea{flex:1;min-width:0;background:none;color:#201b00;caret-color:#201b00;border:0;padding:0;resize:none;white-space:pre;overflow-x:auto}
-mark{display:block;background:var(--mark);color:#201b00}
-code{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.edit{background:var(--yel);color:var(--ink)}
+textarea{flex:1;min-width:0;background:none;color:var(--ink);border:0;padding:0;resize:none;white-space:pre;overflow-x:auto}
 </style>
 </head>
 <body>
@@ -57,30 +60,44 @@ const L = [
 {t:"Vector", need:"Projdi vektor cyklem for.", task:"Ulož do soucet součet všech čísel ve vektoru v.", a:"#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 9, 2};\n    int soucet = 0;\n", b:"\n    std::cout << soucet;"+end, init:"    ", tests:[["","23"]],
  sol:"    for (int x : v) {\n        soucet += x;\n    }", why:"vector drží více hodnot stejného typu a umí se zvětšovat. První prvek má index 0, tedy v[0]."},
 {t:"Reference", need:"Chybí tu znak &.", task:"Uprav žlutý řádek tak, aby funkce opravdu prohodila čísla.", a:io, b:"    int pomocna = a;\n    a = b;\n    b = pomocna;\n}\n\nint main() {\n    int x, y;\n"+ask2+"\n    prohod(x, y);\n    std::cout << x << \" \" << y;\n}", init:"void prohod(int a, int b) {", tests:[["1 2","2 1"],["7 3","3 7"]],
- sol:"void prohod(int& a, int& b) {", why:"Se znakem & funkce pracuje přímo s proměnnými z main. Bez něj by prohodila jen kopie, které po skončení zmizí."}
+ sol:"void prohod(int& a, int& b) {", why:"Se znakem & funkce pracuje přímo s proměnnými z main. Bez něj by prohodila jen kopie, které po skončení zmizí."},
+{t:"Cyklus while", need:"Opakuj, dokud platí podmínka. Násobení: x = x * 2;", task:"Zdvojnásobuj x, dokud nebude větší než n.", a:main+"    int n;\n    std::cin >> n;\n    int x = 1;\n", b:"\n    std::cout << x;"+end, init:"    ", tests:[["10","16"],["100","128"]],
+ sol:"    while (x <= n) {\n        x = x * 2;\n    }", why:"while opakuje blok, dokud platí podmínka. Uvnitř se něco musí měnit, jinak cyklus neskončí."},
+{t:"Text (string)", need:"Texty se spojují znakem +.", task:"Načti jméno a vypiš: Ahoj, jméno", a:"#include <iostream>\n#include <string>\n\nint main() {\n    std::string jmeno;\n", b:end, init:"    ", tests:[["Eva","Ahoj, Eva"],["Petr","Ahoj, Petr"]],
+ sol:'    std::cin >> jmeno;\n    std::cout << "Ahoj, " + jmeno;', why:"std::string je typ pro text. std::cin načte jedno slovo a + texty spojí."},
+{t:"Pole", need:"Prvek pole je p[i]. Porovnávej ho s max.", task:"Najdi v poli p největší číslo a ulož ho do max.", a:main+"    int p[4] = {12, 7, 31, 5};\n    int max = p[0];\n", b:"\n    std::cout << max;"+end, init:"    ", tests:[["","31"]],
+ sol:"    for (int i = 0; i < 4; i++) {\n        if (p[i] > max) max = p[i];\n    }", why:"Pole má pevný počet prvků s indexy od 0. Zatím největší hodnotu si pamatujeme v max."},
+{t:"Finální boss", need:"Spoj cyklus for a podmínku if.", task:"Spočítej, kolik sudých čísel je od 1 do n.", a:main+"    int n;\n    std::cin >> n;\n    int pocet = 0;\n", b:"\n    std::cout << pocet;"+end, init:"    ", tests:[["10","5"],["7","3"]],
+ sol:"    for (int i = 1; i <= n; i++) {\n        if (i % 2 == 0) pocet++;\n    }", why:"Cyklus projde čísla, podmínka vybere sudá a pocet++ přičte jedničku."}
 ];
-// [otázka, správný řádek, špatný, špatný, proč]
+// [otázka, správná část, špatná, špatná, vysvětlení]
 const Q = [
-[["Jak vypíšeš text?",'    std::cout << "Ahoj, svete!";','    std::cin >> "Ahoj, svete!";','    std::cout >> Ahoj, svete!;',"cout vypisuje, šipky míří k němu, text je v uvozovkách."]],
-[["Jak vypíšeš obsah obdélníku?","    std::cout << a * b;","    std::cout << a + b;",'    std::cout << "a * b";',"Bez uvozovek se výraz spočítá. V uvozovkách by se vypsal jako text."]],
-[["Nejdřív načti obě čísla.","    std::cin >> a >> b;","    std::cout << a >> b;","    std::cin << a << b;","U cin míří šipky do proměnných."],
- ["Teď vypiš součet.","    std::cout << a + b;",'    std::cout << "a + b";',"    std::cin >> a + b;","Výraz a + b se nejdřív spočítá a pak vypíše."]],
-[["Jak začne podmínka pro sudé číslo?","    if (n % 2 == 0) {","    if (n % 2 = 0) {","    if (n / 2 == 0) {","% je zbytek po dělení, == porovnává."],
- ["Co se stane, když je číslo sudé?",'        std::cout << "sude";','        std::cout << "liche";',"        std::cout << sude;","Text patří do uvozovek."],
- ["Jak začne větev pro ostatní čísla?","    } else {","    } if {","    else (n) {","} zavře první blok, else zachytí všechno ostatní."],
- ["Co se vypíše pro liché číslo?",'        std::cout << "liche";','        std::cin >> "liche";','        std::cout << "sude";',"Sem se program dostane, jen když číslo není sudé."],
- ["Jak blok ukončíš?","    }","    )","    ;","Každá { potřebuje svou }."]],
-[["Jak napíšeš cyklus od 1 do n?","    for (int i = 1; i <= n; i++) {","    for (int i = 1; i < n; i++) {","    for (int i = 1, i <= n, i++) {","<= zahrne i číslo n, části se oddělují středníkem."],
- ["Co se má dít v každém kole?","        soucet += i;","        soucet = i;","        i += soucet;","+= přičte i k dosavadnímu součtu."],
- ["Jak cyklus ukončíš?","    }","    )","    ];","Složená závorka zavírá tělo cyklu."]],
-[["Jakou otázku položíš?","    if (a > b) {","    if (a < b) {","    for (a > b) {","Zjišťujeme, jestli je a větší."],
- ["Co vrátíš, když platí?","        return a;","        return b;","        std::cout << a;","return vrátí výsledek a funkci ukončí."],
- ["Zavři blok.","    }","    )",");","Konec bloku if."],
- ["Co vrátíš jinak?","    return b;","    return a;","    else b;","Sem se dojde, jen když a není větší."]],
-[["Jak projdeš všechna čísla ve v?","    for (int x : v) {","    for (int x = v) {","    if (int x : v) {","x bude postupně každý prvek."],
- ["Jak přičteš číslo?","        soucet += x;","        soucet += v;","        x += soucet;","Přičítáme jeden prvek x, ne celý vektor."],
- ["Jak cyklus ukončíš?","    }","    )","    ];","Složená závorka zavírá tělo cyklu."]],
-[["Jak předáš původní proměnné, ne kopie?","void prohod(int& a, int& b) {","void prohod(int a, int b) {","void prohod(int &&a, int b) {","& za typem znamená referenci."]]
+[["Která funkce vypisuje na obrazovku?","    std::cout","    std::cin","    std::print_text","cout je výstup, cin je vstup."],["Jakým operátorem do ní pošleš data?"," << "," >> "," = ","<< posílá data směrem k cout."],["Co má vypsat?",'"Ahoj, svete!"',"Ahoj, svete!","(Ahoj, svete!)","Text musí být v uvozovkách."],["Čím příkaz ukončíš?",";",":",".","Středník ukončuje příkaz."]],
+[["Čím vypíšeš výsledek?","    std::cout << ","    std::cin >> ","    return ","cout vypisuje."],["Jak spočítáš obsah?","a * b","a + b",'"a * b"',"* násobí. V uvozovkách by to byl jen text."],["Ukončení příkazu?",";",",",":","Středník."]],
+[["Která funkce čte z klávesnice?","    std::cin","    std::cout","    std::read","cin čte vstup."],["Kam čísla uložíš?"," >> a >> b;\n"," << a << b;\n"," = a + b;\n",">> posílá data do proměnných."],["Čím vypíšeš?","    std::cout << ","    std::cin >> ","    int ","cout vypisuje."],["Co vypíšeš?","a + b;",'"a + b";',"a, b;","Součet se spočítá a vypíše."]],
+[["Jakým slovem začíná rozhodování?","    if ","    for ","    when ","if znamená „pokud“."],["Jaká je podmínka pro sudé číslo?","(n % 2 == 0) {\n","(n % 2 = 0) {\n","(n / 2 == 0) {\n","% je zbytek, == porovnává."],["Co udělat pro sudé?",'        std::cout << "sude";\n','        std::cout << "liche";\n','        std::cin >> "sude";\n',"Vypíše slovo sude."],["Co zachytí ostatní čísla?","    } else {\n","    } if {\n","    } while {\n","else znamená „jinak“."],["Co udělat pro liché?",'        std::cout << "liche";\n    }','        std::cout << "sude";\n    }','        std::cout >> "liche";\n    }',"Vypíše liche a zavře blok."]],
+[["Který cyklus použiješ pro daný počet kol?","    for ","    if ","    loop ","for opakuje."],["Jak nastavíš start, podmínku a krok?","(int i = 1; i <= n; i++) {\n","(int i = 1; i < n; i++) {\n","(int i = 1, i <= n, i++) {\n","<= zahrne i n."],["Co dělat v každém kole?","        soucet += i;\n    }","        soucet = i;\n    }","        i += soucet;\n    }","+= přičítá k součtu."]],
+[["Jak zjistíš, že a je větší?","    if (a > b) ","    if (a < b) ","    for (a > b) ","> znamená větší než."],["Jak vrátíš výsledek?","return a;\n","return b;\n","std::cout << a;\n","return vrací hodnotu a ukončí funkci."],["Co vrátit jinak?","    return b;","    return a;","    else b;","Sem se dojde, když a není větší."]],
+[["Jak projdeš všechny prvky?","    for (int x : v) {\n","    for (int x = v) {\n","    if (int x : v) {\n","x je postupně každý prvek."],["Jak přičteš prvek?","        soucet += x;\n    }","        soucet += v;\n    }","        x += soucet;\n    }","Přičítáme jedno číslo, ne celý vektor."]],
+[["Co funkce vrací?","void ","int ","return ","void znamená, že nic."],["Jak přijme původní proměnné?","prohod(int& a, int& b) {","prohod(int a, int b) {","prohod(a, b) {","& je reference, ne kopie."]],
+[["Který cyklus běží, dokud něco platí?","    while ","    if ","    until ","while znamená „dokud“."],["Jaká je podmínka?","(x <= n) {\n","(x > n) {\n","(x = n) {\n","Pokračujeme, dokud x není větší než n."],["Co se děje v kole?","        x = x * 2;\n    }","        x * 2;\n    }","        n = n * 2;\n    }","Výsledek se musí uložit zpět do x."]],
+[["Jak načteš jméno?","    std::cin >> jmeno;\n","    std::cout << jmeno;\n",'    jmeno = "jmeno";\n',"cin uloží slovo do proměnné."],["Čím vypíšeš pozdrav?","    std::cout << ","    std::cin >> ","    return ","cout vypisuje."],["Jak spojíš text a jméno?",'"Ahoj, " + jmeno;','"Ahoj, jmeno";','"Ahoj, " & jmeno;',"+ spojuje texty."]],
+[["Jak projdeš indexy 0 až 3?","    for (int i = 0; i < 4; i++) {\n","    for (int i = 1; i <= 4; i++) {\n","    for (int i = 0; i <= 4; i++) {\n","Indexy začínají nulou."],["Kdy je prvek lepší než max?","        if (p[i] > max) ","        if (p[i] < max) ","        if (i > max) ","Porovnáváme hodnotu prvku."],["Co udělat potom?","max = p[i];\n    }","p[i] = max;\n    }","max = i;\n    }","Zapamatujeme si nové maximum."]],
+[["Jak projdeš čísla 1 až n?","    for (int i = 1; i <= n; i++) {\n","    for (int i = 0; i < n; i--) {\n","    if (i <= n) {\n","for s krokem i++."],["Jak poznáš sudé?","        if (i % 2 == 0) ","        if (i % 2 == 1) ","        if (i == 2) ","Zbytek 0 znamená sudé."],["Jak přičteš jedničku?","pocet++;\n    }","pocet = 1;\n    }","i++;\n    }","++ zvětší o jedna."]]
+];
+// Co se v úrovni opakuje z dřívějška
+const PREV = ["",
+  "std::cout z úrovně 1: tentokrát jím vypíšeš výsledek výpočtu.",
+  "std::cout z úrovně 1 a proměnné z úrovně 2.",
+  "std::cin z úrovně 3 a výpis textu z úrovně 1.",
+  "proměnné z úrovně 2 a závorky { } z úrovně 4.",
+  "podmínku if z úrovně 4.",
+  "cyklus for a sčítání do soucet z úrovně 5.",
+  "funkce z úrovně 6.",
+  "podmínku jako v úrovni 4 a cyklus jako v úrovni 5.",
+  "std::cin z úrovně 3 a std::cout z úrovně 1.",
+  "cyklus for z úrovně 5 a podmínku if z úrovně 4.",
+  "cyklus for z úrovně 5, if a zbytek % z úrovně 4."
 ];
 let done = [], codes = {};
 try { const s = JSON.parse(localStorage.getItem("cpp2") || "{}"); done = s.done || []; codes = s.codes || {}; } catch (e) {}
@@ -128,7 +145,12 @@ const wrap = [
   c => "let n = read();\n" + c,
   c => "let n = read(), soucet = 0;\n" + c + "\nout(soucet);",
   c => "function vetsi(a, b) {\n" + c + "\n}\nlet x = read(), y = read(); out(vetsi(x, y));",
-  c => "const v = [4, 8, 9, 2]; let soucet = 0;\n" + c + "\nout(soucet);"
+  c => "const v = [4, 8, 9, 2]; let soucet = 0;\n" + c + "\nout(soucet);",
+  null,
+  c => "let n = read(), x = 1;\n" + c + "\nout(x);",
+  c => "let jmeno;\n" + c,
+  c => "const p = [12, 7, 31, 5]; let max = p[0];\n" + c + "\nout(max);",
+  c => "let n = read(), pocet = 0;\n" + c + "\nout(pocet);"
 ];
 function program(mine, i) {
   if (i === 7) {
@@ -138,25 +160,57 @@ function program(mine, i) {
   }
   return wrap[i](toJs(mine));
 }
+// Pojistka proti nekonečnému cyklu: do každé podmínky for/while přidá počítadlo.
+function guard(js) {
+  const re = /\b(for|while)\s*\(/g;
+  let result = "", last = 0, m;
+  while ((m = re.exec(js))) {
+    let i = re.lastIndex, depth = 1, quote = "";
+    for (; i < js.length && depth; i++) {
+      const ch = js[i];
+      if (quote) { if (ch === "\\") i++; else if (ch === quote) quote = ""; }
+      else if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === "(") depth++;
+      else if (ch === ")") depth--;
+    }
+    let inside = js.slice(re.lastIndex, i - 1);
+    const parts = inside.split(";");
+    if (m[1] === "while") inside = "tick() && (" + inside + ")";
+    else if (parts.length === 3) { parts[1] = "tick() && (" + (parts[1].trim() || "true") + ")"; inside = parts.join(";"); }
+    result += js.slice(last, re.lastIndex) + inside;
+    last = i - 1;
+  }
+  return result + js.slice(last);
+}
 function execute(js, stdin) {
-  const input = stdin.split(/\s+/).filter(Boolean).map(Number);
-  let text = "";
+  const input = stdin.split(/\s+/).filter(Boolean).map(w => isNaN(w) ? w : Number(w));
+  let text = "", steps = 0;
   const read = () => input.shift();
   const out = (...p) => { text += p.join(""); if (text.length > 10000) throw new Error("Program vypisuje donekonečna."); };
-  new Function("read", "out", '"use strict";\n' + js)(read, out);
+  const tick = () => { if (++steps > 100000) throw new Error("Program neskončil. Zkontroluj podmínku cyklu."); return true; };
+  new Function("read", "out", "tick", '"use strict";\n' + guard(js))(read, out, tick);
   return text;
 }
 function run(mine, stdin, i) {
-  return new Promise(resolve => {
-    let js;
-    try { js = program(mine, i); } catch (e) { return resolve({error: e.message}); }
-    const source = "onmessage = e => { try { postMessage({output: (" + execute + ")(e.data.js, e.data.stdin)}); } catch (x) { postMessage({error: x.message}); } };";
-    const w = new Worker(URL.createObjectURL(new Blob([source], {type: "text/javascript"})));
-    const finish = result => { clearTimeout(timer); w.terminate(); resolve(result); };
-    const timer = setTimeout(() => finish({error: "Program neskončil. Zkontroluj podmínku cyklu."}), 2000);
-    w.onmessage = e => finish(e.data);
-    w.postMessage({js, stdin});
-  });
+  try { return {output: execute(program(mine, i), stdin)}; } catch (e) { return {error: e.constructor === Error ? e.message : "Zápisu nerozumím."}; }
+}
+// Porovná napsaný kód se vzorovými částmi z kvízu.
+function diagnose(mine, i) {
+  const flat = t => t.replace(/\/\/.*/g, "").replace(/\s+/g, "");
+  const code = flat(mine), good = [], bad = [];
+  let pos = 0;
+  for (const q of Q[i]) for (const line of q[1].split("\n")) {
+    const at = code.indexOf(flat(line), pos);
+    if (at >= 0) { good.push(line.trim()); pos = at + flat(line).length; }
+    else bad.push([line.trim(), q[0], q[4]]);
+  }
+  let text = good.length ? "✅ Správně už máš:\n" + good.map(g => "   " + g).join("\n") : "Zatím tu nevidím žádnou část ze vzorového řešení.";
+  if (bad.length) {
+    const [piece, question, why] = bad[0];
+    text += "\n\n✏️ Teď doplň nebo oprav:\n   " + piece + "\n   " + (piece === "}" ? "Zavři blok složenou závorkou." : why);
+    if (bad.length > 1) text += "\n\nPotom ještě zbývá částí: " + (bad.length - 1) + ". S nimi pomůže tlačítko „Chci radu“.";
+  } else text += "\n\nVšechny části tu jsou. Zkontroluj, jestli nemáš něco navíc nebo překlep mezi nimi.";
+  return text;
 }
 function part(parent, text, from, cls = "") {
   const d = el("div", "", parent, "part " + cls);
@@ -171,6 +225,7 @@ function lesson(i) {
   const info = el("div", "", app, "card");
   el("h3", "Tvůj úkol", info); el("p", l.task, info);
   el("small", "Nápověda: " + l.need, info);
+  if (PREV[i]) el("p", "🔁 Už znáš: použiješ " + PREV[i], info);
 
   const ed = el("div", "", app, "editor");
   const first = lines(l.a).length;
@@ -200,9 +255,9 @@ function lesson(i) {
     try {
       for (const [input, want] of l.tests) {
         const r = await run(ta.value, input, i);
-        if (r.error) { out.textContent = "V kódu je chyba. Zkontroluj středníky, závorky a názvy.\n" + r.error; return; }
+        if (r.error) { out.textContent = "Ještě to nefunguje. " + r.error + "\n\n" + diagnose(ta.value, i); return; }
         const got = r.output.trim();
-        if (got !== want) { out.textContent = "Ještě to není ono.\nVstup: " + (input || "(žádný)") + "\nMá vypsat: " + want + "\nTvůj program vypsal: " + (got || "(nic)"); return; }
+        if (got !== want) { out.textContent = "Ještě to není ono.\nVstup: " + (input || "(žádný)") + "\nMá vypsat: " + want + "\nTvůj program vypsal: " + (got || "(nic)") + "\n\n" + diagnose(ta.value, i); return; }
       }
       out.textContent = "Správně! 🎉";
       if (!done.includes(i)) done.push(i);
@@ -213,7 +268,7 @@ function lesson(i) {
   button("Chci radu", () => {
     help.textContent = "";
     const c = el("div", "", help, "card");
-    el("h3", "Poskládáme to spolu, řádek po řádku", c);
+    el("h3", "Poskládáme to spolu, část po části", c);
     const built = el("pre", "", c), box = el("div", "", c), picked = [];
     built.hidden = true;
     (function ask() {
@@ -221,20 +276,20 @@ function lesson(i) {
       const q = Q[i][picked.length];
       if (!q) {
         el("p", "Hotovo, celou část máš poskládanou.", box);
-        button("Vložit do žlutého řádku", () => { ta.value = picked.join("\n"); ta.oninput(); ta.focus(); }, box, "main");
+        button("Vložit do žlutého řádku", () => { ta.value = picked.join(""); ta.oninput(); ta.focus(); }, box, "main");
         return;
       }
-      el("p", (picked.length + 1) + " / " + Q[i].length + ": " + q[0], box);
+      el("p", "Část " + (picked.length + 1) + " / " + Q[i].length + ": " + q[0], box);
       const note = el("p", "", box);
       q.slice(1, 4).map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).forEach(([, v]) => {
         const o = button(v.trim(), () => {
           if (v !== q[1]) { o.disabled = true; note.textContent = "Tohle ne, zkus jinou možnost."; return; }
-          picked.push(v); built.hidden = false; built.textContent = picked.join("\n");
+          picked.push(v); built.hidden = false; built.textContent = picked.join("");
           box.textContent = "";
           el("p", "Správně. " + q[4], box);
           button("Pokračovat", ask, box, "main");
         }, box);
-        o.style.cssText = "display:block;width:100%;text-align:left;font-family:ui-monospace,Consolas,monospace";
+        o.className = "opt";
       });
       box.append(note);
     })();
